@@ -41,8 +41,14 @@ void vulkan_init(const char* name, u32 version, ExtensionCallback extension_call
 
     u32 physical_device_count = 0;
     vkEnumeratePhysicalDevices(engine_vulkan_instance, &physical_device_count, nullptr); // get count
+    printf("[vulkan] physical device count:%d\n", physical_device_count);
     VkPhysicalDevice* physical_devices = malloc(physical_device_count * sizeof(VkPhysicalDevice));
-    vkEnumeratePhysicalDevices(engine_vulkan_instance, &physical_device_count, physical_devices);
+    if (vkEnumeratePhysicalDevices(engine_vulkan_instance, &physical_device_count, physical_devices) != VK_SUCCESS) {
+        printf("[vulkan] failed to enumerate physical devices\n");
+        return;
+    }
+
+
 }
 
 void vulkan_destroy() {
