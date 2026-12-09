@@ -20,6 +20,7 @@ endif
 if get_option('buildtype') == 'debug'
   add_project_arguments(
     '-fno-omit-frame-pointer',
+    '-DDEBUG',
     language: 'c'
   )
 endif
@@ -32,6 +33,8 @@ srcs = files(
 # optional subdir('folder')
 subdir('src')
 
+subdir('src/engine')
+
 include = include_directories(
   'include',
   'external/stb/include'
@@ -39,9 +42,18 @@ include = include_directories(
 
 cc = meson.get_compiler('c')
 math_dep = cc.find_library('m', required: true)
+vulkan = dependency('vulkan', required: true)
+sdl3 = dependency('sdl3', required: true)
 
-static_library('tryh4rdengine', srcs,
+engine = library('tryh4rdengine', engine_srcs,
   include_directories: include,
   install: true,
-  dependencies: [math_dep]
+  dependencies: [math_dep, vulkan]
+)
+
+executable('tester', srcs,
+  include_directories: include,
+  install: true,
+  dependencies: [math_dep, vulkan, sdl3],
+  link_with: engine
 )
